@@ -43,15 +43,28 @@ load_dotenv()
 profanity.load_censor_words()
 app = Flask(__name__)
 #global_app = None
+
+def _mail_env_bool(name):
+    value = os.environ.get(name, 'false').strip().lower()
+    if value in {'1', 'true', 'yes', 'on'}:
+        return True
+    if value in {'0', 'false', 'no', 'off'}:
+        return False
+    raise ValueError(f"{name} must be a boolean value")
+
+
 def create_app():
     #app = Flask(__name__)
     
    # global global_app
     #app=Flask(__name__)
 
-    app.config['MAIL_SERVER'] = 'smtp.gmail.com'  # Or another SMTP server
-    app.config['MAIL_PORT'] = 587
-    app.config['MAIL_USE_TLS'] = True
+    app.config['MAIL_SERVER'] = os.environ.get('MAIL_SERVER')  # Or another SMTP server
+    app.config['MAIL_PORT'] = int(os.environ.get('MAIL_PORT', 587))
+    app.config['MAIL_USE_TLS'] = _mail_env_bool('MAIL_USE_TLS')
+    app.config['MAIL_USE_SSL'] = _mail_env_bool('MAIL_USE_SSL')
+    if app.config['MAIL_USE_TLS'] and app.config['MAIL_USE_SSL']:
+        raise ValueError('MAIL_USE_TLS and MAIL_USE_SSL cannot both be enabled')
     app.config['MAIL_USERNAME'] = os.environ.get('EMAIL_USERNAME')
     app.config['MAIL_PASSWORD'] = os.environ.get('EMAIL_PASSWORD')
     mail = Mail(app)  # Initialize mail here
