@@ -22,4 +22,7 @@ jobs:
             cd /home/drsu/www
             git fetch origin main
             git reset --hard origin/main
+            source drsuenv/bin/activate
+            pip install -r requirements.txt
+            deactivate
             sudo systemctl restart drsu
