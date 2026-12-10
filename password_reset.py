@@ -66,7 +66,7 @@ def init_password_reset(app, bcrypt):
         finally:
             available.release()
 
-    @app.route('/forgot-password', methods=['GET', 'POST'])
+    @app.route('/forgot-password', methods=['GET', 'POST'], strict_slashes=False)
     @app.route('/drsu/forgot-password/', methods=['GET', 'POST'])
     def forgot_password():
         form = ForgotPasswordForm()
@@ -93,7 +93,7 @@ def init_password_reset(app, bcrypt):
             return redirect(url_for('forgot_password'))
         return render_template('password_reset.html', form=form, resetting=False)
 
-    @app.route('/reset-password/<token>', methods=['GET', 'POST'])
+    @app.route('/reset-password/<token>', methods=['GET', 'POST'], strict_slashes=False)
     @app.route('/drsu/reset-password/<token>/', methods=['GET', 'POST'])
     def reset_password(token):
         user = None
