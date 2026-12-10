@@ -20,7 +20,8 @@
         {% endif %}
     {% endwith %}
 
-    <form method="POST", action="/drsu/">
+    <form method="POST" action="{{ url_for('index') }}">
+        {{ form.hidden_tag() }}
         <div>
             <label for="email">Email</label>
             <input id="email" name="email" required type="email" value="">
