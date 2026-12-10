@@ -14,6 +14,7 @@ from better_profanity import profanity
 from itsdangerous import URLSafeTimedSerializer
 from flask_mail import Mail, Message
 from reminders import ReminderSchedule, init_reminders, reminder_templates
+from password_reset import init_password_reset
 
 
 #==================================================================================================================================================================#
@@ -165,7 +166,8 @@ def create_app():
     # Run migrations on app startup
     run_migrations()
     init_reminders(app, mail, get_db_connection)
-    
+    init_password_reset(app, bcrypt)
+
     #Formats date name to text, ex. 2012-04-13 --> April 13th, 2012
     def format_date_with_suffix(date_obj):
         day = date_obj.day

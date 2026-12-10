@@ -39,3 +39,18 @@ class LoginForm(FlaskForm):
     email = StringField('Email', validators = [DataRequired(), Email()])
     password = PasswordField('Password', validators = [DataRequired()])
     submit = SubmitField('Sign In')
+
+
+class ForgotPasswordForm(FlaskForm):
+    email = StringField('Email', validators=[DataRequired(), Length(max=200), Email()])
+    submit = SubmitField('Email reset link')
+
+
+class ResetPasswordForm(FlaskForm):
+    password = PasswordField('New password', validators=[DataRequired(), Length(min=8, max=72)])
+    confirm_password = PasswordField('Confirm new password', validators=[DataRequired(), EqualTo('password')])
+    submit = SubmitField('Reset password')
+
+    def validate_password(self, field):
+        if '\x00' in field.data or len(field.data.encode('utf-8')) > 72:
+            raise ValidationError('Use at most 72 bytes of text, without null characters.')

@@ -26,7 +26,8 @@
             <section id="eventsMenu">
                 {% for event in events %}
                 
-                    <section class="roundedBox eventBox" style="background-image: url('{{ url_for('static', filename='images/' ~ event[7]) }}');">
+                    {% set event_image = url_for('static', filename='images/' ~ event[7]) %}
+                    <section class="roundedBox eventBox" style="background-image: url('{{ event_image }}');">
                             <!--
                                 Integrates style attribute to grab background_image, Does not cause error
                                 Don't worry about the red stuff if it really bothers you it can probably be better done using js
