@@ -21,6 +21,52 @@
  - Calendar (in progress)
  - RSVP functionality
 
+## Forgot password
+
+The login page links to **Forgot password?**. DRSU uses its own bcrypt passwords,
+not school Google/SSO passwords. Registration creates a `User` only after email
+confirmation; reset mail goes only to that stored address, never a pending signup
+or an alternate address submitted with the reset form.
+
+Reset links expire after 30 minutes. An atomic password update makes them
+single-use, including simultaneous submissions, and invalidates earlier links.
+New passwords follow the existing eight-character minimum and bcrypt's 72-byte
+limit. Success returns to normal login. Existing sessions on other devices remain
+valid under DRSU's current session system; this change does not redesign it.
+
+The request page gives the same result for existing and unknown accounts. Account
+lookup and mail run in bounded background workers so SMTP latency does not expose
+account existence. There is a one-minute per-address cooldown within each server
+process and a ten-second SMTP socket timeout. The small queue is not durable:
+requests may be lost during a restart or rejected when busy; users can retry after
+a minute. Logs report failures without addresses or reset links.
+
+No database migration is needed. Install the updated `requirements.txt`, which
+includes `email-validator` for the form's existing WTForms email validator. Reset
+mail reuses the current SMTP settings. Links use the trusted
+`PASSWORD_RESET_BASE_URL` environment setting (default `https://drhscit.org`),
+never the request's Host header. Set it to the canonical HTTPS origin if the site
+moves. It must not contain the `/drsu` path, which the reset flow adds.
+
+For local startup, use `python -m flask --app wsgi run --host 127.0.0.1 --port 5433`
+and open `http://127.0.0.1:5433/drsu/`. Run this only with your isolated test database
+and mock mail configuration when testing. `wsgi.py` calls `create_app()` to register
+the routes; `--app app` instead selects the uninitialized module-level application
+and can return 404. The login view is `index()` in `app.py` and its template is
+`templates/login.html`; `templates/index.html` is the separate events page.
+
+The login validation correction and `{{ form.hidden_tag() }}` in the login form
+must be copied together. Adding only the missing `()` to `validate_on_submit()`
+would make login fail because the old form has no CSRF token.
+
+Run `python -m unittest discover -s tests` for the isolated reset and reminder
+tests, and `python tests/verify_event_flows.py .` for existing event checks. Reset
+tests exercise the real login/registration/reset routes with synthetic accounts,
+temporary SQLite and mocked email, including expiry, replay, concurrent use,
+CSRF, invalid passwords, unknown accounts and mail/database failures. Production
+PostgreSQL, mail-provider credentials and actual inbox delivery still require a
+separate launch check.
+
 ## Automatic event reminders
 
 Admins can open **Send Reminder**, edit the email, choose **Days before the event**

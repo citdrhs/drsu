@@ -189,7 +189,7 @@ def create_app():
 
         if request.method == 'POST':
             print("entered post")
-            if form.validate_on_submit:
+            if form.validate_on_submit():
                 print("inside validate_on_submit")
                 try:
                     user = User.query.filter_by(email=form.email.data).first()
@@ -212,6 +212,8 @@ def create_app():
                 except Exception as e:
                     print(e)
                     flash("An error occurred while trying to log in. Please try again.", "danger")
+            else:
+                flash("Please refresh the page, then check your email and password and try again.", "danger")
 
         
         return render_template("login.html", form=form)
